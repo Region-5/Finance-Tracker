@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regional Finance Officer — Branch Finance Task Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d44;
+    --accent: #3b82f6;
+    --accent2: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #475569;
+    --complete: #10b981;
+    --pending: #f59e0b;
+    --inprogress: #3b82f6;
+    --overdue: #ef4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 16px rgba(59,130,246,0.4);
+  }
+
+  .header-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 0.3px; }
+  .header-subtitle { font-size: 11px; color: var(--text2); font-weight: 400; margin-top: 1px; }
+
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .date-badge {
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #93c5fd;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(59,130,246,0.5); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: #223047; }
+
+  /* MAIN LAYOUT */
+  .main { padding: 24px 28px; }
+
+  /* STATS CARDS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+  .stat-card.total::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+  .stat-card.completed::before { background: linear-gradient(90deg, #10b981, #34d399); }
+  .stat-card.pending::before { background: linear-gradient(90deg, #f59e0b, #fcd34d); }
+  .stat-card.overdue::before { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+  .stat-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .stat-value { font-size: 36px; font-weight: 700; margin: 6px 0 4px; font-family: 'DM Mono', monospace; }
+  .stat-card.total .stat-value { color: #60a5fa; }
+  .stat-card.completed .stat-value { color: #34d399; }
+  .stat-card.pending .stat-value { color: #fcd34d; }
+  .stat-card.overdue .stat-value { color: #f87171; }
+
+  .stat-pct {
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mini-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .stat-card.total .mini-bar-fill { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+  .stat-card.completed .mini-bar-fill { background: linear-gradient(90deg, #10b981, #34d399); }
+  .stat-card.pending .mini-bar-fill { background: linear-gradient(90deg, #f59e0b, #fcd34d); }
+  .stat-card.overdue .mini-bar-fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+  /* PROGRESS RING SECTION */
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .ring-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+  }
+
+  .ring-container svg { transform: rotate(-90deg); }
+
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-pct { font-size: 26px; font-weight: 700; color: #34d399; font-family: 'DM Mono', monospace; }
+  .ring-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .progress-legend { flex: 1; }
+  .legend-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+  .legend-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-name { flex: 1; color: var(--text2); font-size: 13px; }
+  .legend-count { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; }
+  .legend-bar { flex: 2; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .legend-bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s; }
+
+  /* FILTERS */
+  .filters-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .filter-group { display: flex; gap: 6px; }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .filter-btn.active { background: rgba(59,130,246,0.2); border-color: #3b82f6; color: #93c5fd; }
+  .filter-btn:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+  }
+  .search-box input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .search-box input::placeholder { color: var(--text3); }
+
+  /* TABLE */
+  .table-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .table-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-title { font-weight: 700; font-size: 15px; }
+  .table-count { font-size: 12px; color: var(--text2); background: var(--surface2); padding: 3px 10px; border-radius: 12px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: var(--surface2);
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+  }
+  thead th:first-child { padding-left: 20px; }
+  thead th:last-child { padding-right: 20px; }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(31,45,68,0.6);
+    transition: background 0.15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(59,130,246,0.04); }
+
+  td {
+    padding: 12px 16px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  td:first-child { padding-left: 20px; }
+  td:last-child { padding-right: 20px; }
+
+  .task-id { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+  .task-name { font-weight: 500; color: var(--text); }
+  .task-desc { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .priority-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .priority-badge.high { background: rgba(239,68,68,0.15); color: #f87171; }
+  .priority-badge.medium { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .priority-badge.low { background: rgba(16,185,129,0.15); color: #34d399; }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  .status-badge.complete { background: rgba(16,185,129,0.15); color: #34d399; }
+  .status-badge.complete::before { background: #34d399; box-shadow: 0 0 4px #34d399; }
+
+  .status-badge.pending { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .status-badge.pending::before { background: #fcd34d; }
+
+  .status-badge.inprogress { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .status-badge.inprogress::before { background: #93c5fd; animation: pulse-dot 1.5s infinite; }
+
+  .status-badge.overdue { background: rgba(239,68,68,0.15); color: #f87171; }
+  .status-badge.overdue::before { background: #f87171; box-shadow: 0 0 4px #f87171; }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .due-date { font-family: 'DM Mono', monospace; font-size: 12px; }
+  .due-date.overdue { color: #f87171; }
+  .due-date.soon { color: #fcd34d; }
+  .due-date.ok { color: var(--text2); }
+
+  .assigned-to { display: flex; align-items: center; gap: 8px; }
+  .avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .progress-cell { display: flex; align-items: center; gap: 8px; min-width: 100px; }
+  .progress-track { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+  .progress-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); width: 30px; text-align: right; }
+
+  .action-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .action-btn:hover { background: #223047; color: var(--text); }
+
+  .actions-cell { display: flex; gap: 6px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 560px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    animation: modal-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes modal-in {
+    from { transform: scale(0.9) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 17px; font-weight: 700; }
+  .modal-close {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: #223047; color: var(--text); }
+
+  .modal-body { padding: 24px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-row.single { grid-template-columns: 1fr; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .form-control {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-control:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .form-control option { background: #1a2235; }
+
+  textarea.form-control { resize: vertical; min-height: 80px; }
+
+  .form-slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-slider-label { display: flex; justify-content: space-between; align-items: center; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #3b82f6;
+    height: 5px;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid #10b981;
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: #34d399;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 9999;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px;
+    color: var(--text2);
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2d3f5a; }
+
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .progress-section { flex-direction: column; align-items: flex-start; }
+    .main { padding: 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    header { flex-wrap: wrap; height: auto; padding: 12px 16px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <div class="logo-icon">🏦</div>
+    <div>
+      <div class="header-title">Branch Finance Task Tracker</div>
+      <div class="header-subtitle">Regional Finance Officer — Dashboard</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="date-badge" id="liveDate"></div>
+    <button class="btn btn-primary" onclick="openModal()">＋ Add Task</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- STATS CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card total">
+      <div class="stat-label">Total Tasks</div>
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-pct" id="stat-total-pct">All assigned tasks</div>
+      <div class="mini-bar"><div class="mini-bar-fill" id="bar-total" style="width:100%"></div></div>
+    </div>
+    <div class="stat-card completed">
+      <div class="stat-label">Completed</div>
+      <div class="stat-value" id="stat-complete">0</div>
+      <div class="stat-pct" id="stat-complete-pct">0% of total</div>
+      <div class="mini-bar"><div class="mini-bar-fill" id="bar-complete" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card pending">
+      <div class="stat-label">Pending / In Progress</div>
+      <div class="stat-value" id="stat-pending">0</div>
+      <div class="stat-pct" id="stat-pending-pct">0% of total</div>
+      <div class="mini-bar"><div class="mini-bar-fill" id="bar-pending" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card overdue">
+      <div class="stat-label">Overdue</div>
+      <div class="stat-value" id="stat-overdue">0</div>
+      <div class="stat-pct" id="stat-overdue-pct">Needs attention</div>
+      <div class="mini-bar"><div class="mini-bar-fill" id="bar-overdue" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- PROGRESS RING -->
+  <div class="progress-section">
+    <div class="ring-container">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#1f2d44" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="10"
+          stroke-linecap="round"
+          stroke-dasharray="314"
+          stroke-dashoffset="314"
+          id="progressRing"
+          style="transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1);"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-pct" id="ringPct">0%</div>
+        <div class="ring-label">Done</div>
+      </div>
+    </div>
+    <div class="progress-legend">
+      <div class="legend-title">Overall Completion Status</div>
+      <div class="legend-row">
+        <div class="legend-dot" style="background:#34d399"></div>
+        <div class="legend-name">Completed</div>
+        <div class="legend-bar"><div class="legend-bar-fill" id="leg-complete" style="width:0%;background:#10b981"></div></div>
+        <div class="legend-count" id="leg-complete-n">0</div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-dot" style="background:#93c5fd"></div>
+        <div class="legend-name">In Progress</div>
+        <div class="legend-bar"><div class="legend-bar-fill" id="leg-inprogress" style="width:0%;background:#3b82f6"></div></div>
+        <div class="legend-count" id="leg-inprogress-n">0</div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-dot" style="background:#fcd34d"></div>
+        <div class="legend-name">Pending</div>
+        <div class="legend-bar"><div class="legend-bar-fill" id="leg-pending" style="width:0%;background:#f59e0b"></div></div>
+        <div class="legend-count" id="leg-pending-n">0</div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-dot" style="background:#f87171"></div>
+        <div class="legend-name">Overdue</div>
+        <div class="legend-bar"><div class="legend-bar-fill" id="leg-overdue" style="width:0%;background:#ef4444"></div></div>
+        <div class="legend-count" id="leg-overdue-n">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters-row">
+    <div class="search-box">
+      <span style="color:var(--text3)">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search tasks, assignee, category..." oninput="renderTable()">
+    </div>
+    <div class="filter-group" id="statusFilters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('complete', this)">✅ Complete</button>
+      <button class="filter-btn" onclick="setFilter('inprogress', this)">🔄 In Progress</button>
+      <button class="filter-btn" onclick="setFilter('pending', this)">⏳ Pending</button>
+      <button class="filter-btn" onclick="setFilter('overdue', this)">🔴 Overdue</button>
+    </div>
+    <div class="filter-group" id="priorityFilters">
+      <button class="filter-btn active" onclick="setPriority('all', this)">All Priority</button>
+      <button class="filter-btn" onclick="setPriority('high', this)">🔥 High</button>
+      <button class="filter-btn" onclick="setPriority('medium', this)">⚡ Medium</button>
+      <button class="filter-btn" onclick="setPriority('low', this)">✔ Low</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-container">
+    <div class="table-header-row">
+      <span class="table-title">Task List</span>
+      <span class="table-count" id="tableCount">0 tasks</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Task ID</th>
+            <th>Task / Description</th>
+            <th>Category</th>
+            <th>Assigned To</th>
+            <th>Priority</th>
+            <th>Due Date / Remaining</th>
+            <th>Progress</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="taskTableBody">
+        </tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none">
+        <div class="icon">📋</div>
+        <p>No tasks found. Add a new task to get started.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">➕ Add New Task</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-row single">
+        <div class="form-group">
+          <label class="form-label">Task Name *</label>
+          <input type="text" class="form-control" id="fTaskName" placeholder="e.g. Monthly Budget Review">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" id="fDesc" placeholder="Brief description of the task..."></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-control" id="fCategory">
+            <option value="Budget & Planning">Budget & Planning</option>
+            <option value="Audit & Compliance">Audit & Compliance</option>
+            <option value="Reporting">Reporting</option>
+            <option value="Payroll & HR Finance">Payroll & HR Finance</option>
+            <option value="Accounts Payable">Accounts Payable</option>
+            <option value="Accounts Receivable">Accounts Receivable</option>
+            <option value="Tax & Regulatory">Tax & Regulatory</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assigned To *</label>
+          <input type="text" class="form-control" id="fAssignee" placeholder="e.g. Ramesh Shrestha">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-control" id="fPriority">
+            <option value="high">🔥 High</option>
+            <option value="medium" selected>⚡ Medium</option>
+            <option value="low">✔ Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Due Date *</label>
+          <input type="date" class="form-control" id="fDueDate">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-control" id="fStatus">
+            <option value="pending">⏳ Pending</option>
+            <option value="inprogress">🔄 In Progress</option>
+            <option value="complete">✅ Complete</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-slider-label">
+            <label class="form-label">Progress</label>
+            <span style="font-family:'DM Mono',monospace;font-size:13px;color:#93c5fd" id="sliderVal">0%</span>
+          </div>
+          <input type="range" min="0" max="100" value="0" id="fProgress"
+            oninput="document.getElementById('sliderVal').textContent=this.value+'%'">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">💾 Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Task saved successfully!</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal" style="width:420px">
+    <div class="modal-header" style="border-bottom-color:rgba(239,68,68,0.25)">
+      <div class="modal-title" style="color:#f87171">🗑 Delete Task?</div>
+      <button class="modal-close" onclick="cancelDelete()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:24px">
+      <input type="hidden" id="confirmDeleteId">
+      <p style="color:var(--text2);font-size:14px;line-height:1.7">
+        तपाईं यो task permanently delete गर्न चाहनुहुन्छ?
+      </p>
+      <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:8px;padding:12px 16px;margin-top:12px">
+        <span style="color:#f87171;font-weight:600;font-size:14px" id="confirmTaskName"></span>
+      </div>
+      <p style="color:#f87171;font-size:12px;margin-top:14px;display:flex;align-items:center;gap:6px">
+        ⚠️ यो action undo गर्न मिल्दैन।
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cancelDelete()">Cancel</button>
+      <button class="btn" onclick="confirmDelete()" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 2px 8px rgba(239,68,68,0.4)">🗑 Delete Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ───── DATA ─────
+  const STORAGE_KEY = 'rfo_finance_tasks_v2';
+
+  const AVATAR_COLORS = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#f97316'];
+
+  let tasks = [];
+  let currentFilter = 'all';
+  let currentPriority = 'all';
+  let editingId = null;
+
+  function loadTasks() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      tasks = raw ? JSON.parse(raw) : [];
+    } catch { tasks = []; }
+    if (tasks.length === 0) seedData();
+  }
+
+  function saveTasks() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }
+
+  function seedData() {
+    const today = new Date();
+    const fmt = (d) => d.toISOString().split('T')[0];
+    const addDays = (n) => { const d = new Date(today); d.setDate(d.getDate()+n); return fmt(d); };
+
+    tasks = [
+      { id:'TK-001', name:'Q1 Budget Variance Report', desc:'Prepare and submit Q1 variance analysis to HQ', category:'Reporting', assignee:'Ramesh Shrestha', priority:'high', dueDate: addDays(-2), progress:100, status:'complete' },
+      { id:'TK-002', name:'Branch Payroll Reconciliation', desc:'Reconcile April payroll figures with HR', category:'Payroll & HR Finance', assignee:'Sita Adhikari', priority:'high', dueDate: addDays(3), progress:60, status:'inprogress' },
+      { id:'TK-003', name:'TDS Filing — Q4', desc:'File quarterly TDS returns with IRD', category:'Tax & Regulatory', assignee:'Hari Poudel', priority:'high', dueDate: addDays(-5), progress:30, status:'overdue' },
+      { id:'TK-004', name:'Internal Audit Preparation', desc:'Compile documents and schedules for internal audit', category:'Audit & Compliance', assignee:'Bina Tamang', priority:'medium', dueDate: addDays(7), progress:45, status:'inprogress' },
+      { id:'TK-005', name:'Accounts Payable Review', desc:'Review and clear outstanding vendor invoices', category:'Accounts Payable', assignee:'Ramesh Shrestha', priority:'medium', dueDate: addDays(5), progress:0, status:'pending' },
+      { id:'TK-006', name:'FY Budget Submission', desc:'Submit FY 2081/82 branch budget to Regional Office', category:'Budget & Planning', assignee:'Sita Adhikari', priority:'high', dueDate: addDays(10), progress:20, status:'pending' },
+      { id:'TK-007', name:'Cash Flow Statement', desc:'Prepare monthly cash flow statement for management', category:'Reporting', assignee:'Hari Poudel', priority:'medium', dueDate: addDays(-1), progress:80, status:'overdue' },
+      { id:'TK-008', name:'Receivables Aging Analysis', desc:'Run 30/60/90 day aging analysis on AR', category:'Accounts Receivable', assignee:'Bina Tamang', priority:'low', dueDate: addDays(14), progress:100, status:'complete' },
+    ];
+    saveTasks();
+  }
+
+  // ───── ID GEN ─────
+  function genId() {
+    const nums = tasks.map(t => parseInt(t.id.replace('TK-',''))).filter(n=>!isNaN(n));
+    const max = nums.length ? Math.max(...nums) : 0;
+    return 'TK-' + String(max+1).padStart(3,'0');
+  }
+
+  // ───── STATUS LOGIC ─────
+  function getEffectiveStatus(task) {
+    if (task.status === 'complete') return 'complete';
+    const today = new Date(); today.setHours(0,0,0,0);
+    const due = new Date(task.dueDate);
+    if (due < today && task.status !== 'complete') return 'overdue';
+    return task.status;
+  }
+
+  // ───── STATS ─────
+  function updateStats() {
+    const total = tasks.length;
+    const complete = tasks.filter(t => t.status === 'complete').length;
+    const inprogress = tasks.filter(t => getEffectiveStatus(t) === 'inprogress').length;
+    const pending = tasks.filter(t => getEffectiveStatus(t) === 'pending').length;
+    const overdue = tasks.filter(t => getEffectiveStatus(t) === 'overdue').length;
+    const pendingTotal = inprogress + pending + overdue;
+
+    const pct = total ? Math.round(complete/total*100) : 0;
+
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-complete').textContent = complete;
+    document.getElementById('stat-pending').textContent = pendingTotal;
+    document.getElementById('stat-overdue').textContent = overdue;
+
+    document.getElementById('stat-complete-pct').textContent = total ? pct + '% of total' : '—';
+    document.getElementById('stat-pending-pct').textContent = total ? Math.round(pendingTotal/total*100) + '% of total' : '—';
+
+    document.getElementById('bar-complete').style.width = (total ? complete/total*100 : 0) + '%';
+    document.getElementById('bar-pending').style.width = (total ? pendingTotal/total*100 : 0) + '%';
+    document.getElementById('bar-overdue').style.width = (total ? overdue/total*100 : 0) + '%';
+
+    // Ring
+    const circumference = 314;
+    const offset = circumference - (pct / 100 * circumference);
+    document.getElementById('progressRing').style.strokeDashoffset = offset;
+    document.getElementById('ringPct').textContent = pct + '%';
+
+    // Legend bars
+    const lp = (n) => total ? Math.round(n/total*100) + '%' : '0%';
+    document.getElementById('leg-complete').style.width = lp(complete);
+    document.getElementById('leg-inprogress').style.width = lp(inprogress);
+    document.getElementById('leg-pending').style.width = lp(pending);
+    document.getElementById('leg-overdue').style.width = lp(overdue);
+    document.getElementById('leg-complete-n').textContent = complete;
+    document.getElementById('leg-inprogress-n').textContent = inprogress;
+    document.getElementById('leg-pending-n').textContent = pending;
+    document.getElementById('leg-overdue-n').textContent = overdue;
+  }
+
+  // ───── AVATAR ─────
+  function avatarBg(name) {
+    let h = 0;
+    for (let i=0;i<name.length;i++) h = (h*31 + name.charCodeAt(i)) % AVATAR_COLORS.length;
+    return AVATAR_COLORS[h];
+  }
+  function initials(name) {
+    return name.split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase();
+  }
+
+  // ───── RENDER TABLE ─────
+  function renderTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    let filtered = tasks.filter(t => {
+      const eff = getEffectiveStatus(t);
+      const statusOk = currentFilter === 'all' || eff === currentFilter;
+      const priorityOk = currentPriority === 'all' || t.priority === currentPriority;
+      const searchOk = !search ||
+        t.name.toLowerCase().includes(search) ||
+        t.assignee.toLowerCase().includes(search) ||
+        t.category.toLowerCase().includes(search) ||
+        t.id.toLowerCase().includes(search);
+      return statusOk && priorityOk && searchOk;
+    });
+
+    document.getElementById('tableCount').textContent = filtered.length + ' task' + (filtered.length !== 1 ? 's' : '');
+
+    const tbody = document.getElementById('taskTableBody');
+    const empty = document.getElementById('emptyState');
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    tbody.innerHTML = filtered.map(t => {
+      const eff = getEffectiveStatus(t);
+      const dueClass = eff === 'overdue' ? 'overdue' : (daysUntil(t.dueDate) <= 3 ? 'soon' : 'ok');
+      const progressColor = t.progress >= 80 ? '#10b981' : t.progress >= 40 ? '#3b82f6' : '#f59e0b';
+      return `
+      <tr>
+        <td><span class="task-id">${t.id}</span></td>
+        <td>
+          <div class="task-name">${escHtml(t.name)}</div>
+          ${t.desc ? `<div class="task-desc">${escHtml(t.desc)}</div>` : ''}
+        </td>
+        <td style="color:var(--text2);font-size:12px">${escHtml(t.category)}</td>
+        <td>
+          <div class="assigned-to">
+            <div class="avatar" style="background:${avatarBg(t.assignee)}">${initials(t.assignee)}</div>
+            <span style="font-size:12px">${escHtml(t.assignee)}</span>
+          </div>
+        </td>
+        <td><span class="priority-badge ${t.priority}">${t.priority.charAt(0).toUpperCase()+t.priority.slice(1)}</span></td>
+        <td><span class="due-date ${dueClass}">${formatDate(t.dueDate)}</span>${t.status !== 'complete' ? `<div style="margin-top:4px">${remainingChip(t.dueDate)}</div>` : `<div style="margin-top:4px;font-size:10px;color:#34d399">✅ Completed</div>`}</td>
+        <td>
+          <div class="progress-cell">
+            <div class="progress-track"><div class="progress-fill" style="width:${t.progress}%;background:${progressColor}"></div></div>
+            <span class="progress-num">${t.progress}%</span>
+          </div>
+        </td>
+        <td><span class="status-badge ${eff}">${statusLabel(eff)}</span></td>
+        <td>
+          <div class="actions-cell">
+            <button class="action-btn" onclick="editTask('${t.id}')">✏️</button>
+            <button class="action-btn" onclick="deleteTask('${t.id}')" style="color:#f87171">🗑</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function statusLabel(s) {
+    return { complete:'Complete', inprogress:'In Progress', pending:'Pending', overdue:'Overdue' }[s] || s;
+  }
+
+  function daysUntil(dateStr) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    return Math.ceil((new Date(dateStr) - today) / 86400000);
+  }
+
+  function remainingChip(dateStr) {
+    const d = daysUntil(dateStr);
+    if (d < 0) {
+      return `<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(239,68,68,0.15);color:#f87171;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;font-family:'DM Mono',monospace">🔴 ${Math.abs(d)}d overdue</span>`;
+    } else if (d === 0) {
+      return `<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(239,68,68,0.2);color:#fca5a5;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;font-family:'DM Mono',monospace">🚨 Due today</span>`;
+    } else if (d <= 3) {
+      return `<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(245,158,11,0.15);color:#fcd34d;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;font-family:'DM Mono',monospace">⚡ ${d}d left</span>`;
+    } else if (d <= 7) {
+      return `<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(59,130,246,0.15);color:#93c5fd;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;font-family:'DM Mono',monospace">📅 ${d}d left</span>`;
+    } else {
+      return `<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(100,116,139,0.15);color:#94a3b8;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;font-family:'DM Mono',monospace">🗓 ${d}d left</span>`;
+    }
+  }
+
+  function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ───── FILTERS ─────
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('#statusFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable();
+  }
+
+  function setPriority(p, btn) {
+    currentPriority = p;
+    document.querySelectorAll('#priorityFilters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable();
+  }
+
+  // ───── MODAL ─────
+  function openModal() {
+    editingId = null;
+    document.getElementById('modalTitle').textContent = '➕ Add New Task';
+    document.getElementById('editId').value = '';
+    document.getElementById('fTaskName').value = '';
+    document.getElementById('fDesc').value = '';
+    document.getElementById('fAssignee').value = '';
+    document.getElementById('fCategory').value = 'Budget & Planning';
+    document.getElementById('fPriority').value = 'medium';
+    document.getElementById('fDueDate').value = '';
+    document.getElementById('fStatus').value = 'pending';
+    document.getElementById('fProgress').value = 0;
+    document.getElementById('sliderVal').textContent = '0%';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function editTask(id) {
+    const t = tasks.find(x => x.id === id);
+    if (!t) return;
+    editingId = id;
+    document.getElementById('modalTitle').textContent = '✏️ Edit Task';
+    document.getElementById('fTaskName').value = t.name;
+    document.getElementById('fDesc').value = t.desc || '';
+    document.getElementById('fAssignee').value = t.assignee;
+    document.getElementById('fCategory').value = t.category;
+    document.getElementById('fPriority').value = t.priority;
+    document.getElementById('fDueDate').value = t.dueDate;
+    document.getElementById('fStatus').value = t.status;
+    document.getElementById('fProgress').value = t.progress;
+    document.getElementById('sliderVal').textContent = t.progress + '%';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  function saveTask() {
+    const name = document.getElementById('fTaskName').value.trim();
+    const assignee = document.getElementById('fAssignee').value.trim();
+    const dueDate = document.getElementById('fDueDate').value;
+
+    if (!name || !assignee || !dueDate) {
+      document.getElementById('fTaskName').style.borderColor = name ? '' : '#ef4444';
+      document.getElementById('fAssignee').style.borderColor = assignee ? '' : '#ef4444';
+      document.getElementById('fDueDate').style.borderColor = dueDate ? '' : '#ef4444';
+      return;
+    }
+
+    const task = {
+      id: editingId || genId(),
+      name,
+      desc: document.getElementById('fDesc').value.trim(),
+      category: document.getElementById('fCategory').value,
+      assignee,
+      priority: document.getElementById('fPriority').value,
+      dueDate,
+      status: document.getElementById('fStatus').value,
+      progress: parseInt(document.getElementById('fProgress').value),
+    };
+
+    if (task.status === 'complete') task.progress = 100;
+
+    if (editingId) {
+      const idx = tasks.findIndex(t => t.id === editingId);
+      if (idx !== -1) tasks[idx] = task;
+    } else {
+      tasks.push(task);
+    }
+
+    saveTasks();
+    closeModal();
+    refresh();
+    showToast(editingId ? '✏️ Task updated!' : '✅ Task added!', editingId ? '#93c5fd' : '#34d399');
+  }
+
+  function deleteTask(id) {
+    const t = tasks.find(x => x.id === id);
+    if (!t) return;
+    document.getElementById('confirmTaskName').textContent = t.name;
+    document.getElementById('confirmDeleteId').value = id;
+    document.getElementById('confirmOverlay').classList.add('open');
+  }
+
+  function confirmDelete() {
+    const id = document.getElementById('confirmDeleteId').value;
+    tasks = tasks.filter(t => t.id !== id);
+    saveTasks();
+    document.getElementById('confirmOverlay').classList.remove('open');
+    refresh();
+    showToast('🗑 Task deleted.', '#f87171');
+  }
+
+  function cancelDelete() {
+    document.getElementById('confirmOverlay').classList.remove('open');
+  }
+
+  // ───── TOAST ─────
+  function showToast(msg, color='#34d399') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.color = color;
+    el.style.borderColor = color;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  // ───── REFRESH ─────
+  function refresh() {
+    updateStats();
+    renderTable();
+  }
+
+  // ───── DATE DISPLAY ─────
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('liveDate').textContent =
+      now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) + '  ' +
+      now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  }
+
+  // ───── INIT ─────
+  loadTasks();
+  refresh();
+  updateClock();
+  setInterval(updateClock, 1000);
+  // Auto-refresh every 30s (for SharePoint live use)
+  setInterval(() => { refresh(); }, 30000);
+</script>
+</body>
+</html>
